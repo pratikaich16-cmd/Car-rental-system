@@ -32,7 +32,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
           novalidate>
 
 
-        <!-- Full Name -->
+      
 
         <div class="form-group">
 
@@ -50,7 +50,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Email -->
+     
 
         <div class="form-group">
 
@@ -68,7 +68,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Phone -->
+      
 
         <div class="form-group">
 
@@ -86,7 +86,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Date of Birth -->
+        
 
         <div class="form-group">
 
@@ -104,7 +104,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Gender -->
+        
 
         <div class="form-group">
 
@@ -144,7 +144,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Address -->
+        
 
         <div class="form-group">
 
@@ -161,7 +161,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Driving License -->
+        
 
         <div class="form-group">
 
@@ -179,7 +179,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- NID -->
+
 
         <div class="form-group">
 
@@ -197,7 +197,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Username -->
+        
 
         <div class="form-group">
 
@@ -215,7 +215,6 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Password -->
 
         <div class="form-group">
 
@@ -232,7 +231,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Confirm Password -->
+    
 
         <div class="form-group">
 
@@ -249,7 +248,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Photo Upload -->
+    
 
         <div class="form-group">
 
@@ -266,7 +265,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Terms and Conditions -->
+        
 
         <div class="terms">
 
@@ -287,7 +286,7 @@ require_once __DIR__ . "/../control/customer-register-control.php";
         </div>
 
 
-        <!-- Buttons -->
+    
 
         <div class="button-group">
 
