@@ -1,10 +1,15 @@
 
-<?php include "../control/admin-validation.php"; ?>
+<?php
+
+include __DIR__ . "/../control/admin-validation.php";
+
+?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -13,11 +18,16 @@
     <link rel="stylesheet" href="style-admin-register.css">
 
     <script src="../js/admin-register.js" defer></script>
+
 </head>
 
 <body id="top">
 
+
+    <!-- BACKGROUND IMAGE -->
+
     <?php if ($uploadedImage != "") { ?>
+
         <style>
             body {
                 background-image: url('<?php echo htmlspecialchars($uploadedImage); ?>');
@@ -27,22 +37,45 @@
                 background-attachment: fixed;
             }
         </style>
+
     <?php } ?>
+    
 
     <header>
+
         <h1>🚗 EASY CAR RENTAL</h1>
+
         <p><b>Admin Registration</b></p>
+
     </header>
 
+
+    
+
     <nav>
+
         <a href="index.php">Home</a>
+
         <a href="login.php">Login</a>
+
         <a href="about.php">About Us</a>
+
         <a href="contact.php">Contact</a>
-        <a href="admin-register.php" class="active">Admin Registration</a>
+
+        <a href="admin-register.php" class="active">
+            Admin Registration
+        </a>
+
+        <a href="display-admins.php">View All Admins</a>
+            <a href="update-admin-password.php">Update Admin Password</a>
+
     </nav>
 
+
     <main>
+
+
+        <!-- ADMIN REGISTRATION -->
 
         <section class="registration-card">
 
@@ -58,12 +91,17 @@
                 system administrators only.
             </p>
 
-            <form id="adminRegisterForm" action="" method="post"
+
+            <form id="adminRegisterForm" action="" method="POST"
                   enctype="multipart/form-data" novalidate>
+
+
+                
 
                 <fieldset>
 
                     <legend>Personal Information</legend>
+
 
                     <label for="fullname">Full Name:</label>
 
@@ -76,8 +114,9 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($fullnameError); ?>
+                        <?php echo htmlspecialchars($fullnameError ?? ''); ?>
                     </p>
+
 
                     <label for="email">Email Address:</label>
 
@@ -90,8 +129,9 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($emailError); ?>
+                        <?php echo htmlspecialchars($emailError ?? ''); ?>
                     </p>
+
 
                     <label for="phone">Phone Number:</label>
 
@@ -104,29 +144,32 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($phoneError); ?>
+                        <?php echo htmlspecialchars($phoneError ?? ''); ?>
                     </p>
+
 
                     <label for="address">Address:</label>
 
-                    <textarea>
+                    <textarea
                         id="address"
                         name="address"
                         rows="3"
                         placeholder="Enter address"
-                    <?php echo htmlspecialchars($address ?? ''); ?>
-                </textarea>
+                    ><?php echo htmlspecialchars($address ?? ''); ?></textarea>
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($addressError); ?>
+                        <?php echo htmlspecialchars($addressError ?? ''); ?>
                     </p>
 
                 </fieldset>
 
 
+
+               
                 <fieldset>
 
                     <legend>Administrator Information</legend>
+
 
                     <label for="adminid">Admin ID / Employee ID:</label>
 
@@ -139,8 +182,9 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($adminidError); ?>
+                        <?php echo htmlspecialchars($adminidError ?? ''); ?>
                     </p>
+
 
                     <label for="department">Department:</label>
 
@@ -171,8 +215,9 @@
                     </select>
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($departmentError); ?>
+                        <?php echo htmlspecialchars($departmentError ?? ''); ?>
                     </p>
+
 
                     <label for="position">Position:</label>
 
@@ -198,15 +243,18 @@
                     </select>
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($positionError); ?>
+                        <?php echo htmlspecialchars($positionError ?? ''); ?>
                     </p>
 
                 </fieldset>
 
 
+
+
                 <fieldset>
 
                     <legend>Account Information</legend>
+
 
                     <label for="username">Username:</label>
 
@@ -219,8 +267,9 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($usernameError); ?>
+                        <?php echo htmlspecialchars($usernameError ?? ''); ?>
                     </p>
+
 
                     <label for="password">Password:</label>
 
@@ -232,8 +281,9 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($passwordError); ?>
+                        <?php echo htmlspecialchars($passwordError ?? ''); ?>
                     </p>
+
 
                     <label for="confirm-password">Confirm Password:</label>
 
@@ -245,8 +295,9 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($confirmPasswordError); ?>
+                        <?php echo htmlspecialchars($confirmPasswordError ?? ''); ?>
                     </p>
+
 
                     <label for="security-code">Admin Security Code:</label>
 
@@ -258,8 +309,9 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($securityCodeError); ?>
+                        <?php echo htmlspecialchars($securityCodeError ?? ''); ?>
                     </p>
+
 
                     <p>
                         <small>
@@ -269,6 +321,7 @@
                     </p>
 
                 </fieldset>
+
 
 
                 
@@ -289,11 +342,14 @@
                     >
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($fileError); ?>
+                        <?php echo htmlspecialchars($fileError ?? ''); ?>
                     </p>
 
                 </fieldset>
 
+
+
+                <!-- CONFIRMATION -->
 
                 <fieldset>
 
@@ -303,20 +359,26 @@
                         type="checkbox"
                         id="agreement"
                         name="agreement"
+                        value="yes"
                         <?php if (isset($_POST["agreement"])) echo "checked"; ?>
                     >
 
                     <label for="agreement">
+
                         I confirm that I am an authorized administrator
                         and the information provided is correct.
+
                     </label>
 
                     <p style="color:red;">
-                        <?php echo htmlspecialchars($agreementError); ?>
+                        <?php echo htmlspecialchars($agreementError ?? ''); ?>
                     </p>
 
                 </fieldset>
 
+
+
+                <!-- SUCCESS MESSAGE -->
 
                 <div id="adminRegisterMessage" aria-live="polite">
 
@@ -331,9 +393,12 @@
                 </div>
 
 
+
+                <!-- BUTTONS -->
+
                 <p class="center">
 
-                    <button type="submit">
+                    <button type="submit" name="register">
                         ✅ Create Admin Account
                     </button>
 
@@ -343,10 +408,14 @@
 
                 </p>
 
+
             </form>
 
         </section>
 
+
+
+        <!-- LOGIN LINK -->
 
         <section class="registration-card">
 
@@ -359,24 +428,36 @@
         </section>
 
 
+
+        <!-- OTHER REGISTRATION LINKS -->
+
         <section class="registration-card">
 
             <h3>Register as Another User</h3>
 
             <p>
-                <a href="customer-register.php">👤 Customer Registration</a>
+                <a href="customer-register.php">
+                    👤 Customer Registration
+                </a>
             </p>
 
             <p>
-                <a href="driver-register.php">👨‍✈️ Driver Registration</a>
+                <a href="driver-register.php">
+                    👨‍✈️ Driver Registration
+                </a>
             </p>
 
             <p>
-                <a href="worker-register.php">🔧 Worker Registration</a>
+                <a href="worker-register.php">
+                    🔧 Worker Registration
+                </a>
             </p>
 
         </section>
 
+
+
+        <!-- BACK TO HOME -->
 
         <section class="center">
 
@@ -386,11 +467,18 @@
 
         </section>
 
+
     </main>
 
 
+
+    <!-- TOP BUTTON -->
+
     <a href="#top" class="admin-help">↑ Top</a>
 
+
+
+    <!-- FOOTER -->
 
     <footer>
 
@@ -399,16 +487,30 @@
         <p>Your Journey, Our Responsibility</p>
 
         <p>
-            📞 Phone: +880 1XXXXXXXXX<br>
-            📧 Email: info@easycarrental.com<br>
+
+            📞 Phone: +880 1XXXXXXXXX
+
+            <br>
+
+            📧 Email: info@easycarrental.com
+
+            <br>
+
             📍 Dhaka, Bangladesh
+
         </p>
 
+
         <p>
+
             <a href="index.php">Home</a> |
+
             <a href="login.php">Login</a> |
+
             <a href="contact.php">Contact</a>
+
         </p>
+
 
         <p>
             <b>© 2026 Easy Car Rental. All Rights Reserved.</b>
@@ -416,5 +518,7 @@
 
     </footer>
 
+
 </body>
+
 </html>
