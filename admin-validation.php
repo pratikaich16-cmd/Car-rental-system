@@ -1,7 +1,18 @@
 
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . "/../model/admin-model.php";
+
+$mydb = new mydb();
+$conn = $mydb->openConn();
+
+ 
+$expectedSecurityCode = "ECR2026";
+
 
 $fullnameError = "";
 $emailError = "";
@@ -14,9 +25,18 @@ $usernameError = "";
 $passwordError = "";
 $confirmPasswordError = "";
 $securityCodeError = "";
-$agreementError = "";
 $fileError = "";
+$agreementError = "";
+
 $success = "";
+$operationMessage = "";
+
+$uploadedImage = $_SESSION["uploadedImage"] ?? "";
+
+
+$admins = $mydb->getAllAdmins($conn);
+$searchResults = [];
+
 
 $fullname = "";
 $email = "";
@@ -26,334 +46,331 @@ $adminid = "";
 $department = "";
 $position = "";
 $username = "";
-$password = "";
-$confirmPassword = "";
-$securityCode = "";
 
 
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-$uploadedImage = $_SESSION["adminUploadedImage"] ?? "";
-
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
+    $action = $_POST["action"] ?? "";
 
     
+    if ($action === "register" || ($action === "" && isset($_POST["fullname"]))) {
 
-    if (!empty($_FILES["myfile"]["name"])) {
+        $fullname = trim($_POST["fullname"] ?? "");
+        $email = trim($_POST["email"] ?? "");
+        $phone = trim($_POST["phone"] ?? "");
+        $address = trim($_POST["address"] ?? "");
+        $adminid = trim($_POST["adminid"] ?? "");
+        $department = trim($_POST["department"] ?? "");
+        $position = trim($_POST["position"] ?? "");
+        $username = trim($_POST["username"] ?? "");
 
-        $file = $_FILES["myfile"];
+        $password = $_POST["password"] ?? "";
+        $confirmPassword = $_POST["confirm-password"] ?? "";
+        $securityCode = trim($_POST["security-code"] ?? "");
 
-        $allowedTypes = array(
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        );
 
-        if ($file["error"] !== UPLOAD_ERR_OK) {
-
-            $fileError = "Image upload error.";
-
+        if ($fullname === "") {
+            $fullnameError = "Full name is required.";
         }
 
-        else {
-
-            $imageInfo = getimagesize($file["tmp_name"]);
-
-            if ($imageInfo === false ||
-                !in_array($imageInfo["mime"], $allowedTypes)) {
-
-                $fileError = "Please select a valid JPG, PNG or WEBP image.";
-
-            }
-
-            elseif ($file["size"] > 2 * 1024 * 1024) {
-
-                $fileError = "Image size must be less than 2 MB.";
-
-            }
-
-            else {
-
-             
-
-                $extension = "";
-
-                if ($imageInfo["mime"] == "image/jpeg") {
-                    $extension = "jpg";
-                }
-
-                elseif ($imageInfo["mime"] == "image/png") {
-                    $extension = "png";
-                }
-
-                elseif ($imageInfo["mime"] == "image/webp") {
-                    $extension = "webp";
-                }
-
-
-                
-
-                $newName = time() . "_" . uniqid() . "." . $extension;
-
-
-                
-
-                $uploadDirectory = "../uploads/";
-
-
-               
-
-                if (!is_dir($uploadDirectory)) {
-
-                    mkdir($uploadDirectory, 0777, true);
-
-                }
-
-
-                
-
-                $filename = $uploadDirectory . $newName;
-
-
-                
-
-                if (move_uploaded_file($file["tmp_name"], $filename)) {
-
-                    $uploadedImage = "../uploads/" . $newName;
-
-                   
-
-                    $_SESSION["adminUploadedImage"] = $uploadedImage;
-
-                }
-
-                else {
-
-                    $fileError = "Image upload failed.";
-
-                }
-
-            }
-
+        
+        if ($email === "") {
+            $emailError = "Email is required.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $emailError = "Enter a valid email address.";
         }
 
-    }
+        
+        if ($phone === "") {
+            $phoneError = "Phone number is required.";
+        }
+
+        
+        if ($address === "") {
+            $addressError = "Address is required.";
+        }
 
 
-    
-
-    $fullname = trim($_POST["fullname"] ?? "");
-    $email = trim($_POST["email"] ?? "");
-    $phone = trim($_POST["phone"] ?? "");
-    $address = trim($_POST["address"] ?? "");
-    $adminid = trim($_POST["adminid"] ?? "");
-    $department = $_POST["department"] ?? "";
-    $position = $_POST["position"] ?? "";
-    $username = trim($_POST["username"] ?? "");
-    $password = $_POST["password"] ?? "";
-    $confirmPassword = $_POST["confirm-password"] ?? "";
-    $securityCode = trim($_POST["security-code"] ?? "");
-
+        if ($adminid === "") {
+            $adminidError = "Admin ID is required.";
+        }
 
     
+        $departments = [
+            "management",
+            "operations",
+            "finance",
+            "customer-service"
+        ];
 
-    if (empty($fullname)) {
-
-        $fullnameError = "Full name is required.";
-
-    }
-
-    elseif (!preg_match("/^[a-zA-Z ]+$/", $fullname)) {
-
-        $fullnameError = "Name can contain only letters and spaces.";
-
-    }
-
-
-    
-
-    if (empty($email)) {
-
-        $emailError = "Email is required.";
-
-    }
-
-    elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
-        $emailError = "Enter a valid email address.";
-
-    }
-
-
-   
-
-    if (empty($phone)) {
-
-        $phoneError = "Phone number is required.";
-
-    }
-
-    elseif (!ctype_digit($phone) ||
-            strlen($phone) < 10 ||
-            strlen($phone) > 15) {
-
-        $phoneError = "Enter a valid phone number (10-15 digits).";
-
-    }
-
+        if ($department === "") {
+            $departmentError = "Select a department.";
+        } elseif (!in_array($department, $departments, true)) {
+            $departmentError = "Invalid department.";
+        }
 
     
+        $positions = [
+            "system-admin",
+            "manager",
+            "admin-officer"
+        ];
 
-    if (empty($address)) {
+        if ($position === "") {
+            $positionError = "Select a position.";
+        } elseif (!in_array($position, $positions, true)) {
+            $positionError = "Invalid position.";
+        }
 
-        $addressError = "Address is required.";
+        
+        if ($username === "") {
+            $usernameError = "Username is required.";
+        }
 
+        
+        if ($password === "") {
+            $passwordError = "Password is required.";
+        } elseif (strlen($password) < 6) {
+            $passwordError = "Password must contain at least 6 characters.";
+        }
+
+        
+        if ($confirmPassword === "") {
+            $confirmPasswordError = "Confirm your password.";
+        } elseif ($password !== $confirmPassword) {
+            $confirmPasswordError = "Passwords do not match.";
+        }
+
+        
+        if ($securityCode === "") {
+            $securityCodeError = "Security code is required.";
+        } elseif ($securityCode !== $expectedSecurityCode) {
+            $securityCodeError = "Incorrect security code.";
+        }
+
+        
+        if (!isset($_POST["agreement"]) || $_POST["agreement"] !== "yes") {
+            $agreementError = "You must accept the agreement.";
+        }
+
+        
+        if (
+            $emailError === "" &&
+            $usernameError === "" &&
+            $adminidError === ""
+        ) {
+            $duplicates = $mydb->checkDuplicateAdmin(
+                $conn,
+                $email,
+                $username,
+                $adminid
+            );
+
+            if ($duplicates["email"]) {
+                $emailError = "This email is already registered.";
+            }
+
+            if ($duplicates["username"]) {
+                $usernameError = "This username is already taken.";
+            }
+
+            if ($duplicates["adminid"]) {
+                $adminidError = "This Admin ID is already registered.";
+            }
+        }
+
+        
+        if (
+            isset($_FILES["myfile"]) &&
+            $_FILES["myfile"]["error"] !== UPLOAD_ERR_NO_FILE
+        ) {
+            $file = $_FILES["myfile"];
+
+            if ($file["error"] !== UPLOAD_ERR_OK) {
+                $fileError = "Image upload failed.";
+            } elseif ($file["size"] > 2 * 1024 * 1024) {
+                $fileError = "Image must be smaller than 2 MB.";
+            } else {
+                $imageInfo = getimagesize($file["tmp_name"]);
+
+                $allowedTypes = [
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp"
+                ];
+
+                if (
+                    $imageInfo === false ||
+                    !in_array($imageInfo["mime"], $allowedTypes, true)
+                ) {
+                    $fileError = "Only valid JPG, PNG and WEBP images are allowed.";
+                } else {
+                    $uploadFolder = __DIR__ . "/../uploads/";
+
+                    if (!is_dir($uploadFolder)) {
+                        mkdir($uploadFolder, 0777, true);
+                    }
+
+                    if ($imageInfo["mime"] === "image/jpeg") {
+                        $extension = "jpg";
+                    } elseif ($imageInfo["mime"] === "image/png") {
+                        $extension = "png";
+                    } else {
+                        $extension = "webp";
+                    }
+
+                    $fileName = "admin_" . time() . "_" .
+                                bin2hex(random_bytes(4)) . "." . $extension;
+
+                    $destination = $uploadFolder . $fileName;
+
+                    if (move_uploaded_file($file["tmp_name"], $destination)) {
+                        $uploadedImage = "../uploads/" . $fileName;
+                        $_SESSION["uploadedImage"] = $uploadedImage;
+                    } else {
+                        $fileError = "Could not save the uploaded image.";
+                    }
+                }
+            }
+        }
+
+        
+        if (
+            $fullnameError === "" &&
+            $emailError === "" &&
+            $phoneError === "" &&
+            $addressError === "" &&
+            $adminidError === "" &&
+            $departmentError === "" &&
+            $positionError === "" &&
+            $usernameError === "" &&
+            $passwordError === "" &&
+            $confirmPasswordError === "" &&
+            $securityCodeError === "" &&
+            $fileError === "" &&
+            $agreementError === ""
+        ) {
+            $data = [
+                "fullname" => $fullname,
+                "email" => $email,
+                "phone" => $phone,
+                "address" => $address,
+                "adminid" => $adminid,
+                "department" => $department,
+                "position" => $position,
+                "username" => $username,
+                "password" => password_hash($password, PASSWORD_DEFAULT)
+            ];
+
+            if ($mydb->insertAdmin($conn, $data)) {
+                $success = "Admin registered successfully.";
+
+                $fullname = "";
+                $email = "";
+                $phone = "";
+                $address = "";
+                $adminid = "";
+                $department = "";
+                $position = "";
+                $username = "";
+
+            } else {
+                $operationMessage = "Admin registration failed.";
+            }
+        }
     }
-
 
     
+    elseif ($action === "search") {
 
-    if (empty($adminid)) {
+        $keyword = trim($_POST["keyword"] ?? "");
 
-        $adminidError = "Admin ID is required.";
-
+        if ($keyword !== "") {
+            $searchResults = $mydb->searchAdmin($conn, $keyword);
+        } else {
+            $operationMessage = "Enter something to search.";
+        }
     }
-
-    elseif (!ctype_alnum($adminid)) {
-
-        $adminidError = "Admin ID must contain only letters and numbers.";
-
-    }
-
 
     
+    elseif ($action === "update_details") {
 
-    $departments = array(
-        "management",
-        "operations",
-        "finance",
-        "customer-service"
-    );
+        $id = (int)($_POST["id"] ?? 0);
 
-    if (empty($department)) {
+        $data = [
+            "fullname" => trim($_POST["fullname"] ?? ""),
+            "email" => trim($_POST["email"] ?? ""),
+            "phone" => trim($_POST["phone"] ?? ""),
+            "address" => trim($_POST["address"] ?? ""),
+            "adminid" => trim($_POST["adminid"] ?? ""),
+            "department" => trim($_POST["department"] ?? ""),
+            "position" => trim($_POST["position"] ?? ""),
+            "username" => trim($_POST["username"] ?? "")
+        ];
 
-        $departmentError = "Please select a department.";
+        if (
+            $id <= 0 ||
+            in_array("", $data, true) ||
+            !filter_var($data["email"], FILTER_VALIDATE_EMAIL)
+        ) {
+            $operationMessage = "Enter valid details and an existing admin ID.";
+        } else {
+            $result = $mydb->updateAdminByID($conn, $id, $data);
 
+            if ($result["duplicates"]["email"]) {
+                $operationMessage = "That email is already used by another admin.";
+            } elseif ($result["duplicates"]["username"]) {
+                $operationMessage = "That username is already used by another admin.";
+            } elseif ($result["duplicates"]["adminid"]) {
+                $operationMessage = "That Admin ID is already used by another admin.";
+            } elseif ($result["success"]) {
+                $operationMessage = "Admin details updated successfully.";
+            } else {
+                $operationMessage = "Admin details could not be updated.";
+            }
+        }
     }
-
-    elseif (!in_array($department, $departments)) {
-
-        $departmentError = "Invalid department selected.";
-
-    }
-
 
     
+    elseif ($action === "update_password") {
 
-    $positions = array(
-        "system-admin",
-        "manager",
-        "admin-officer"
-    );
+        $id = (int)($_POST["id"] ?? 0);
+        $newPassword = $_POST["new_password"] ?? "";
+        $confirmNewPassword = $_POST["confirm_new_password"] ?? "";
 
-    if (empty($position)) {
+        if ($id <= 0) {
+            $operationMessage = "Enter a valid admin ID.";
+        } elseif (strlen($newPassword) < 6) {
+            $operationMessage = "Password must contain at least 6 characters.";
+        } elseif ($newPassword !== $confirmNewPassword) {
+            $operationMessage = "Passwords do not match.";
+        } else {
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
 
-        $positionError = "Please select a position.";
-
+            if ($mydb->updateAdminPassword($conn, $id, $hashedPassword)) {
+                $operationMessage = "Admin password updated successfully.";
+            } else {
+                $operationMessage = "Password update failed. Check the admin ID.";
+            }
+        }
     }
 
-    elseif (!in_array($position, $positions)) {
 
-        $positionError = "Invalid position selected.";
+    elseif ($action === "delete") {
 
+        $id = (int)($_POST["id"] ?? 0);
+
+        if ($id <= 0) {
+            $operationMessage = "Enter a valid admin ID.";
+        } elseif ($mydb->deleteAdminByID($conn, $id)) {
+            $operationMessage = "Admin deleted successfully.";
+        } else {
+            $operationMessage = "Admin could not be deleted. Check the admin ID.";
+        }
     }
-
 
     
-
-    if (empty($username)) {
-
-        $usernameError = "Username is required.";
-
-    }
-
-    elseif (strlen($username) < 5) {
-
-        $usernameError = "Username must contain at least 5 characters.";
-
-    }
-
-
-   
-
-    if (empty($password)) {
-
-        $passwordError = "Password is required.";
-
-    }
-
-    elseif (strlen($password) < 8) {
-
-        $passwordError = "Password must contain at least 8 characters.";
-
-    }
-
-
-    
-
-    if (empty($confirmPassword)) {
-
-        $confirmPasswordError = "Please confirm your password.";
-
-    }
-
-    elseif (strcmp($password, $confirmPassword) != 0) {
-
-        $confirmPasswordError = "Passwords do not match.";
-
-    }
-
-
-    
-
-    if (empty($securityCode)) {
-
-        $securityCodeError = "Security code is required.";
-
-    }
-
-
-   
-
-    if (!isset($_POST["agreement"])) {
-
-        $agreementError = "You must accept the agreement.";
-
-    }
-
-
-   
-
-    if (
-        $fullnameError == "" &&
-        $emailError == "" &&
-        $phoneError == "" &&
-        $addressError == "" &&
-        $adminidError == "" &&
-        $departmentError == "" &&
-        $positionError == "" &&
-        $usernameError == "" &&
-        $passwordError == "" &&
-        $confirmPasswordError == "" &&
-        $securityCodeError == "" &&
-        $agreementError == ""
-    ) {
-
-        $success = "Admin registration form validated successfully!";
-
-    }
-
+    $admins = $mydb->getAllAdmins($conn);
 }
 
 ?>
